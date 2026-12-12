@@ -3,31 +3,11 @@ const database = require('./config/database')
 require('dotenv').config()
 const app = express()
 const port = process.env.PORT
-
+const routeApiVer1 = require('./api/v1/routes/index.route')
 database.connect()
 
-const Task = require('./models/task.model')
-
-app.get('/task', async (req, res) => {
-  const tasks = await Task.find({
-    deleted: false
-  })
-
-  res.json(tasks)
-})
-app.get('/task/detail/:id', async (req, res) => {
-  try {
-    const id = req.params.id
-    const task = await Task.find({
-      _id: id,
-      deleted: false
-    })
-
-    res.json(task)
-  } catch (error) {
-    res.json('Không tìm thấy!')
-  }
-})
+// Routes Version 1
+routeApiVer1(app)
 
 app.listen(port, () => {
   console.log(`App listening on port ${port}`)
