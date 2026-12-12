@@ -1,5 +1,6 @@
 const Task = require('../models/task.model')
 const paginationHelper = require('../../../helpers/pagination')
+const searchHelper = require('../../../helpers/search')
 
 // [GET] /api/v1/tasks
 module.exports.index = async (req, res) => {
@@ -10,6 +11,10 @@ module.exports.index = async (req, res) => {
     find.status = req.query.status
   }
 
+  const objectSearch = searchHelper(req.query)
+  if (objectSearch.regex) {
+    find.title = objectSearch.regex
+  }
   // Pagination
   const initPagination = { currentPage: 1, limitItems: 2 }
   const countTasks = await Task.countDocuments(find)
