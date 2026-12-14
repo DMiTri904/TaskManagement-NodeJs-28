@@ -164,3 +164,17 @@ module.exports.resetPassword = async (req, res) => {
     message: 'Đổi mật khẩu thành công!'
   })
 }
+// [GET] /api/v1/detail
+module.exports.detail = async (req, res) => {
+  const token = req.cookies.token
+  const user = await User.findOne({
+    token,
+    deleted: false
+  }).select('-password -token')
+
+  res.json({
+    code: 200,
+    message: 'thành công!',
+    user
+  })
+}
