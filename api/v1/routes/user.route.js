@@ -5,5 +5,6 @@ const validate = require('../../../validates/auth.validate')
 
 router.post('/register', controller.register)
 router.post('/login', validate.loginPost, controller.login)
+router.post('/password/forgot', controller.forgotPassword)
 
 module.exports = router

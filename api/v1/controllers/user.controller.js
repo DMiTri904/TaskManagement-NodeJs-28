@@ -1,6 +1,8 @@
 const User = require('../models/user.model')
+const ForgotPassword = require('../models/forgot-password.model')
 const md5 = require('md5')
-
+const generateHelper = require('../../../helpers/generate')
+const sendMailHelper = require('../../../helpers/sendMail')
 // [POST] /api/v1/users/register
 module.exports.register = async (req, res) => {
   req.body.password = md5(req.body.password)
@@ -61,5 +63,42 @@ module.exports.login = async (req, res) => {
     code: 200,
     message: 'Đăng nhập thành công!',
     token
+  })
+}
+
+// [POST] /api/v1/password/forgot
+module.exports.forgotPassword = async (req, res) => {
+  const email = req.body.email
+  const user = await User.findOne({
+    email: req.body.email,
+    deleted: false
+  })
+  if (!user) {
+    res.json({
+      code: 400,
+      message: 'Email không tồn tại!'
+    })
+    return
+  }
+  const otp = generateHelper.generateRandomNumber(8)
+  const timeExpire = 5
+  // Lưu vào database
+  const objectForgotPassword = {
+    email,
+    otp,
+    expireAt: Date.now() + timeExpire * 60
+  }
+  const forgotPassword = new ForgotPassword(objectForgotPassword)
+  await forgotPassword.save()
+
+  //Gửi OTP qua email user
+  const subject = 'Mã OTP xác minh lấy lại mật khẩu'
+  const html = `
+    Mã OTP xác minh lấy lại mật khẩu là <b>${otp}</b>. Thời hạn sử dụng trong ${timeExpire} phút. Lưu ý không được để lộ mã OTP`
+
+  sendMailHelper.sendMail(email, subject, html)
+  res.json({
+    code: 200,
+    message: 'Đã gửi mã OTP qua email!'
   })
 }
