@@ -7,6 +7,7 @@ const taskSchema = new mongoose.Schema(
     timeStart: Date,
     createdBy: String,
     listUser: Array,
+    taskParentId: String,
     deleted: { type: Boolean, default: false },
     deleteAt: Date
   },
