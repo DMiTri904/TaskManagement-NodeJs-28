@@ -3,6 +3,8 @@ const ForgotPassword = require('../models/forgot-password.model')
 const md5 = require('md5')
 const generateHelper = require('../../../helpers/generate')
 const sendMailHelper = require('../../../helpers/sendMail')
+const generate = require('../../../helpers/generate')
+
 // [POST] /api/v1/users/register
 module.exports.register = async (req, res) => {
   req.body.password = md5(req.body.password)
@@ -20,7 +22,8 @@ module.exports.register = async (req, res) => {
     const user = new User({
       fullName: req.body.fullName,
       email: req.body.email,
-      password: req.body.password
+      password: req.body.password,
+      token: generate.generateRandomString(20)
     })
 
     user.save()
@@ -86,7 +89,7 @@ module.exports.forgotPassword = async (req, res) => {
   const objectForgotPassword = {
     email,
     otp,
-    expireAt: Date.now() + timeExpire * 60
+    expireAt: Date.now() + timeExpire * 60 * 1000
   }
   const forgotPassword = new ForgotPassword(objectForgotPassword)
   await forgotPassword.save()
